@@ -1,0 +1,9 @@
+lab,name,signatory,order
+example_lab_1,Example Lab 1,yes,1
+example_lab_2,Example Lab 2,yes,2
+example_lab_3,Example Lab 3,yes,3
+example_lab_4,Example Lab 4,yes,4
+example_lab_5,Example Lab 5,yes,5
+example_lab_6,Example Lab 6,yes,6
+example_lab_7,Example Lab 7,yes,7
+example_lab_8,Example Lab 8,no,8
