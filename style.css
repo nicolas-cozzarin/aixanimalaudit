@@ -1,0 +1,293 @@
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --text: #1b1d21;
+  --muted: #545a62;
+  --line: #d3d8de;
+  --accent: #22609c;
+  --accent-soft: #e8f0f8;
+  --panel: #ffffff;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+
+  /* One hue, from light grey (0) to the darkest blue (4). Text colours keep at least 4.5:1. */
+  --l0: #e6e9ec;
+  --l1: #cfe1f3;
+  --l2: #93bde6;
+  --l3: #2d68a4;
+  --l4: #143a63;
+  --l-dark-text: #1b1d21;
+  --l-light-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171a;
+    --text: #e6e8eb;
+    --muted: #a9b0b8;
+    --line: #3a3f46;
+    --accent: #8ec0f0;
+    --accent-soft: #1c2734;
+    --panel: #1f2226;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+a { color: var(--accent); }
+
+main, footer {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Text stays at a readable width. Tables can use the full width of main. */
+main p, main ul, main ol, footer p, .details { max-width: 40rem; }
+
+h1 { font-size: 1.9rem; line-height: 1.25; margin: 0.25rem 0 1rem; }
+h2 { font-size: 1.35rem; margin: 2.5rem 0 0.75rem; }
+
+.site-name {
+  margin: 2rem 0 0;
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.small { font-size: 0.9rem; color: var(--muted); }
+
+/* Shown only while <body data-prototype="true">. */
+.prototype-only { display: none; }
+body[data-prototype="true"] .prototype-only { display: block; }
+
+.banner {
+  background: var(--accent-soft);
+  border-bottom: 3px solid var(--accent);
+  padding: 0.75rem 1rem;
+  text-align: center;
+}
+
+.site-name a { color: inherit; text-decoration: none; }
+.site-name a:hover { text-decoration: underline; }
+
+/* The five levels on the rubric page. */
+.ladder { list-style: none; padding: 0; }
+.ladder li { display: flex; gap: 0.75rem; align-items: flex-start; margin-bottom: 1rem; }
+.ladder .level-chip { flex: none; margin-top: 0.1rem; }
+
+.headline { padding-left: 1.2rem; }
+.headline li { margin-bottom: 0.35rem; }
+
+.error {
+  border-left: 4px solid var(--accent);
+  padding: 0.5rem 0.75rem;
+  background: var(--accent-soft);
+}
+
+/* Tables */
+
+table { border-collapse: collapse; }
+
+th, td {
+  border: 1px solid var(--line);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th { font-size: 0.95rem; }
+
+.table-scroll { overflow-x: auto; }
+
+.levels { width: 100%; }
+.levels td:first-child { width: 3.5rem; }
+
+.level-chip {
+  display: inline-block;
+  min-width: 2rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.l0 { background: var(--l0); color: var(--l-dark-text); }
+.l1 { background: var(--l1); color: var(--l-dark-text); }
+.l2 { background: var(--l2); color: var(--l-dark-text); }
+.l3 { background: var(--l3); color: var(--l-light-text); }
+.l4 { background: var(--l4); color: var(--l-light-text); }
+
+/* Scorecard */
+
+.scorecard { width: 100%; table-layout: fixed; }
+.scorecard col.lab-col { width: 26%; }
+
+.scorecard thead th { vertical-align: bottom; }
+
+.scorecard th.main {
+  background: var(--accent-soft);
+}
+
+.scorecard .main {
+  border-left: 3px solid var(--accent);
+  border-right: 3px solid var(--accent);
+}
+
+.main-tag {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.lab-name { font-weight: 600; }
+
+.lab-meta {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.group-row th {
+  padding-top: 1.5rem;
+  border-left: none;
+  border-right: none;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* The cell carries the level colour, and the button fills the cell, also in taller rows. */
+.scorecard td.cell {
+  position: relative;
+  height: 1px;
+  padding: 0;
+}
+
+.cell button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 4.25rem;
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cell button .num {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.cell button:hover { text-decoration: underline; }
+
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Two rings, so the marker shows on light and dark cells in both colour schemes. */
+.cell button:focus-visible,
+.cell button[aria-expanded="true"] {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 6px var(--bg);
+}
+
+.cell .no-data {
+  display: block;
+  padding: 0.5rem 0.6rem;
+  color: var(--muted);
+}
+
+/* Details: a panel under the table on phones, a popover next to the cell on wide screens. */
+
+.details {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 400;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.details.popover {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 0;
+  width: min(26rem, 85vw);
+  margin: 0;
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+
+.details.popover.flip { left: auto; right: 0; }
+
+.details h3 { font-size: 1.05rem; margin: 0 0 0.25rem; }
+.details h4 { font-size: 0.95rem; margin: 0.9rem 0 0.25rem; }
+.details p, .details ul { margin: 0.4rem 0; }
+.details ul { padding-left: 1.1rem; }
+
+.details blockquote {
+  margin: 0.5rem 0;
+  padding: 0.1rem 0 0.1rem 0.75rem;
+  border-left: 3px solid var(--line);
+  white-space: pre-line;
+}
+
+.details .meta { color: var(--muted); }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Narrow screens: the table scrolls sideways and the lab names stay visible. */
+@media (max-width: 49.99rem) {
+  .scorecard-scroll { overflow-x: auto; }
+  .scorecard { min-width: 40rem; }
+  .scorecard th[scope="row"], .scorecard thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--bg);
+  }
+  h1 { font-size: 1.6rem; }
+}
+
+footer {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  padding-bottom: 2rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+footer p { margin: 0.4rem 0; }

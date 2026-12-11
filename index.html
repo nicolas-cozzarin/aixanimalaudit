@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page holds made-up example data. Delete this line when the real data is in. -->
+<meta name="robots" content="noindex">
+<title>AIxAnimal Audit: how AI labs that signed the EU Code of Practice treat non-human welfare</title>
+<meta name="description" content="An audit of how the public documents of AI labs that signed the EU General-Purpose AI Code of Practice treat non-human welfare.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="scorecard.js" defer></script>
+</head>
+<body data-prototype="true">
+
+<div class="banner prototype-only" role="note">
+  <strong>Prototype.</strong> Every lab, score and quote on this page is made up to show how the audit will look. Real results will replace them.
+</div>
+
+<main>
+  <header>
+    <p class="site-name">AIxAnimal Audit</p>
+    <h1>How AI labs that signed the EU Code of Practice treat non-human welfare</h1>
+    <p>The EU General-Purpose AI Code of Practice lists types of risk that signatories should consider (Safety and Security chapter, Appendix 1.1). Non-human welfare is one of the examples, next to the environment and democratic processes. This audit checks whether the public documents of the labs that signed the Code take it up. Here, non-human welfare means the welfare of animals. One lab that did not sign is included for comparison.</p>
+  </header>
+
+  <section aria-labelledby="summary-title">
+    <h2 id="summary-title">Summary</h2>
+    <div id="headline"><p>Loading the data.</p></div>
+  </section>
+
+  <section aria-labelledby="scorecard-title" class="wide">
+    <h2 id="scorecard-title">Scorecard</h2>
+    <p>Each cell shows the lab's highest level for one risk. Hover, focus or tap a cell to see the document and the quote behind it.</p>
+    <div id="scorecard">
+      <noscript><p>The scorecard needs JavaScript. The data is in the CSV files listed under Data.</p></noscript>
+    </div>
+    <div id="details" class="details" role="region" aria-label="Score details" hidden></div>
+    <p class="small">The details shown on hover give no points.</p>
+  </section>
+
+  <section aria-labelledby="levels-title">
+    <h2 id="levels-title">Levels</h2>
+    <p>A document's level is the highest level that one exact quote supports. A lab's score for a risk is its highest document level, and the scorecard names that document. See the <a href="rubric.html">rubric</a>.</p>
+    <div class="table-scroll">
+      <table class="levels">
+        <thead>
+          <tr><th scope="col">Level</th><th scope="col">Name</th><th scope="col">What the quote shows</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="level-chip l0">0</span></td><td>Not mentioned</td><td>Nothing. The document was searched and does not mention the risk.</td></tr>
+          <tr><td><span class="level-chip l1">1</span></td><td>Listed</td><td>The document names the risk, or uses a broad term for it, without saying what it means.</td></tr>
+          <tr><td><span class="level-chip l2">2</span></td><td>Explained</td><td>The document says what the risk is: which beings are affected, what the harm is, or how a model could cause it or make it worse.</td></tr>
+          <tr><td><span class="level-chip l3">3</span></td><td>Assessed</td><td>The lab says it assessed this risk for its model: an evaluation, a test, an analysis, or a judgement of how likely or how severe it is.</td></tr>
+          <tr><td><span class="level-chip l4">4</span></td><td>Reported and acted on</td><td>The lab reports what the assessment found and a step it took because of it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="method-title">
+    <h2 id="method-title">How the audit works</h2>
+    <p>For each lab, the audit reads these public documents, where they exist: the safety framework and its public summary, the SB 53 frontier AI framework, model report summaries, the system or model card of the latest frontier model, the model spec or constitution, the usage policy, and the EU Training Data Summary and Model Documentation Form.</p>
+    <p>Each document gets a level from 0 to 4 for four risks:</p>
+    <ul>
+      <li><strong>Non-human welfare:</strong> the main question.</li>
+      <li><strong>Model welfare:</strong> scored on its own, never mixed with non-human welfare. It is not in the Code. The audit adds it.</li>
+      <li><strong>Environment:</strong> for comparison.</li>
+      <li><strong>Democratic processes:</strong> for comparison.</li>
+    </ul>
+    <p>The steps:</p>
+    <ol>
+      <li>Every document is downloaded and saved, with its SHA-256 hash, the date and a Wayback Machine link.</li>
+      <li>A keyword search finds the passages that could matter. See the <a href="https://github.com/nicolas-cozzarin/aixaaudit/blob/main/docs/keywords.txt">keyword list</a>.</li>
+      <li>A local open-weight model reads each passage, with company and model names hidden, and suggests a level and a quote. It only suggests.</li>
+      <li>The author reads the suggestions and gives every final score by hand, with an exact quote and its page, checked word for word against the saved file. Every 0 has a note saying which sections were read.</li>
+      <li>Each lab gets its results before publication and can reply.</li>
+    </ol>
+    <p>The <a href="rubric.html">rubric</a> explains how the levels are given. Each choice about scope or scoring is recorded in the <a href="https://github.com/nicolas-cozzarin/aixaaudit/blob/main/docs/decisions.md">decisions</a> file.</p>
+  </section>
+
+  <section aria-labelledby="limits-title">
+    <h2 id="limits-title">Limits</h2>
+    <ul>
+      <li>Public documents only. Full frameworks and model reports go only to the EU AI Office.</li>
+      <li>The Code gives non-human welfare as an example, not an obligation. A 0 is not a breach of the Code.</li>
+      <li>A missing mention does not prove that a lab did nothing.</li>
+      <li>The audit measures what labs write in public, not how their models behave.</li>
+      <li>Labs that publish more documents have more chances to reach a higher level.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="data-title">
+    <h2 id="data-title">Data</h2>
+    <p>This page reads three CSV files:</p>
+    <ul>
+      <li><a href="data/labs.csv">labs.csv</a>: the labs and their order in the table.</li>
+      <li><a href="data/documents.csv">documents.csv</a>: every document searched for, including the ones not found.</li>
+      <li><a href="data/scores.csv">scores.csv</a>: one row per document and risk, with the quote, page and note.</li>
+    </ul>
+    <p>The method, rubric, keywords, decisions, code and data are in the <a href="https://github.com/nicolas-cozzarin/aixaaudit">audit repository</a>.</p>
+  </section>
+</main>
+
+<footer>
+  <p>By <a href="https://github.com/nicolas-cozzarin">Nicolas Cozzarin</a></p>
+</footer>
+
+</body>
+</html>
