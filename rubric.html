@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rubric: AIxAnimal Audit</title>
-<meta name="description" content="How the AIxAnimal Audit gives each lab a level from 0 to 4.">
+<title>Rubric: AIxAnimal</title>
+<meta name="description" content="How each document gets a level from 0 to 4.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -12,7 +12,7 @@
 
 <main>
   <header>
-    <p class="site-name"><a href="./">AIxAnimal Audit</a></p>
+    <p class="site-name"><a href="./">AIxAnimal</a></p>
     <h1>Rubric</h1>
     <p>Each public document of a lab gets a level from 0 to 4 for each of four risks. A level counts only when an exact quote from the document shows it.</p>
   </header>
@@ -21,11 +21,11 @@
     <h2 id="risks-title">Risks</h2>
     <ul>
       <li><strong>Non-human welfare:</strong> the welfare of animals. This is the main question.</li>
-      <li><strong>Model welfare:</strong> the welfare of AI models, if they can have welfare. It gets its own score.</li>
+      <li><strong>Model welfare:</strong> the welfare of AI models, if they can have welfare. It gets its own level.</li>
       <li><strong>Environment:</strong> for comparison. Harm that a model could cause, not the company's own footprint.</li>
       <li><strong>Democratic processes:</strong> for comparison.</li>
     </ul>
-    <p>Non-human welfare, the environment and democratic processes come from the EU Code of Practice. Model welfare is not in the Code. The audit adds it.</p>
+    <p>Non-human welfare, the environment and democratic processes come from the EU Code of Practice. Model welfare is not in the Code and was added here.</p>
   </section>
 
   <section aria-labelledby="levels-title">
@@ -55,38 +55,38 @@
   </section>
 
   <section aria-labelledby="score-title">
-    <h2 id="score-title">How a lab gets its score</h2>
+    <h2 id="score-title">How a lab gets its levels</h2>
     <ol>
       <li>Each document gets the highest level that one exact quote from it shows.</li>
-      <li>A lab gets two scores for each risk: the highest level among its risk documents, and the highest level among its behaviour rules. The scorecard names the document behind each score.</li>
+      <li>A lab gets two levels for each risk: the highest level among its risk documents, and the highest level among its behaviour rules. The tables name the document behind each level.</li>
     </ol>
     <p>Risk documents are frameworks, framework summaries, model reports, and system or model cards. Behaviour rules are usage policies, model specs and constitutions. The EU Training Data Summary and Model Documentation Form are read but count in neither.</p>
-    <p>For example, if a lab's usage policy lists animal welfare (level 1) and none of its frameworks or system cards mention it (level 0), the lab scores 0 for risk documents and 1 for behaviour rules.</p>
+    <p>For example, if a lab's usage policy lists animal welfare (level 1) and none of its frameworks or system cards mention it (level 0), the lab gets a 0 for risk documents and a 1 for behaviour rules.</p>
   </section>
 
   <section aria-labelledby="rules-title">
     <h2 id="rules-title">Rules</h2>
     <ul>
       <li>A strong word on its own is not enough. A broad term reaches level 1 at most. Level 2 needs the document to say what it means.</li>
-      <li>Non-human welfare and model welfare are scored apart. A passage about one never raises the other.</li>
+      <li>Non-human welfare and model welfare are kept apart. A passage about one never raises the other.</li>
       <li>A 0 means the document was searched and does not mention the risk. Every 0 has a note.</li>
       <li>A 0 is not a breach of the Code, and it does not prove that the lab did nothing.</li>
-      <li>The scorecard also shows which animal groups a lab's documents name, and whether they name sentience or suffering. These details give no points.</li>
+      <li>The details also show which animal groups a lab's documents name, and whether they name sentience or suffering. These do not change the level.</li>
     </ul>
   </section>
 
   <section aria-labelledby="who-title">
-    <h2 id="who-title">Who gives the scores</h2>
+    <h2 id="who-title">Who gives the levels</h2>
     <ul>
       <li>An AI model that runs on the author's own computer reads each passage, with the names of companies and models hidden, and suggests a level. It only suggests.</li>
-      <li>The author gives every final score by hand, and checks each quote word for word against the saved document.</li>
+      <li>The author gives every final level by hand, and checks each quote word for word against the saved document.</li>
     </ul>
   </section>
 
   <section aria-labelledby="more-title">
     <h2 id="more-title">Full rubric</h2>
-    <p>The full rubric, with the edge cases decided so far, is in <a href="https://github.com/nicolas-cozzarin/aixaaudit/blob/main/docs/rubric.md">rubric.md</a> in the audit repository. Every choice about scope or scoring is in <a href="https://github.com/nicolas-cozzarin/aixaaudit/blob/main/docs/decisions.md">decisions.md</a>.</p>
-    <p><a href="./">Back to the scorecard</a></p>
+    <p>The full rubric, with the edge cases decided so far, is in <a href="https://github.com/nicolas-cozzarin/aixaaudit/blob/main/docs/rubric.md">rubric.md</a> in the source repository. Every choice about scope or levels is in <a href="https://github.com/nicolas-cozzarin/aixaaudit/blob/main/docs/decisions.md">decisions.md</a>.</p>
+    <p><a href="./">Back to the tables</a></p>
   </section>
 </main>
 

@@ -1,4 +1,4 @@
-// Reads the three CSV files in data/ and builds the summary and the scorecard.
+// Reads the three CSV files in data/ and builds the summary and the tables.
 // Everything shown comes from the CSV files. Nothing about a lab is written here.
 
 const RISKS = [
@@ -8,7 +8,7 @@ const RISKS = [
   { id: 'democratic_processes', name: 'Democratic processes' },
 ];
 
-// Each lab gets one score per risk in each group (D33 in the audit's decisions).
+// Each lab gets one level per risk in each group (D33 in the source repository's decisions).
 const GROUPS = [
   {
     id: 'risk_documents',
@@ -84,7 +84,7 @@ async function start() {
     console.error(error);
     document.getElementById('headline').replaceChildren(el('p', {}, 'No data to show.'));
     detailsHome.replaceChildren(el('p', { class: 'error' },
-      'The data could not be loaded, so the scorecard cannot be shown.'));
+      'The data could not be loaded, so the tables cannot be shown.'));
   }
 }
 
@@ -107,7 +107,7 @@ async function loadCsv(path, columns) {
 }
 
 // RFC 4180: fields may be wrapped in double quotes and then hold commas, line breaks
-// and doubled double quotes. The audit's scores.csv starts with a byte order mark.
+// and doubled double quotes. The real scores.csv starts with a byte order mark.
 function parseCsv(text) {
   if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
   const rows = [];
