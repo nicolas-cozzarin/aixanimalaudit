@@ -130,6 +130,10 @@ thead th { font-size: 0.95rem; }
 
 /* Scorecard */
 
+#scorecard > h3 { font-size: 1.1rem; margin: 1.75rem 0 0.25rem; }
+#scorecard > p { margin: 0 0 0.75rem; }
+#scorecard > p.small { margin: 0.75rem 0 0; }
+
 .scorecard { width: 100%; table-layout: fixed; }
 .scorecard col.lab-col { width: 26%; }
 
@@ -258,6 +262,7 @@ a:focus-visible {
 }
 
 .details .meta { color: var(--muted); }
+.details li { margin-bottom: 0.4rem; }
 
 .visually-hidden {
   position: absolute;
