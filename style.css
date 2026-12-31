@@ -55,7 +55,10 @@ main, footer {
 main p, main ul, main ol, footer p, .details { max-width: 40rem; }
 
 h1 { font-size: 1.9rem; line-height: 1.25; margin: 0.25rem 0 1rem; }
+header > h1:first-child { margin-top: 2rem; }
 h2 { font-size: 1.35rem; margin: 2.5rem 0 0.75rem; }
+
+.subtitle { font-size: 1.15rem; color: var(--muted); margin: -0.5rem 0 1.25rem; }
 
 .site-name {
   margin: 2rem 0 0;
@@ -129,6 +132,10 @@ thead th { font-size: 0.95rem; }
 .l4 { background: var(--l4); color: var(--l-light-text); }
 
 /* Scorecard */
+
+#scorecard > h3 { font-size: 1.1rem; margin: 1.75rem 0 0.25rem; }
+#scorecard > p { margin: 0 0 0.75rem; }
+#scorecard > p.small { margin: 0.75rem 0 0; }
 
 .scorecard { width: 100%; table-layout: fixed; }
 .scorecard col.lab-col { width: 26%; }
@@ -258,6 +265,7 @@ a:focus-visible {
 }
 
 .details .meta { color: var(--muted); }
+.details li { margin-bottom: 0.4rem; }
 
 .visually-hidden {
   position: absolute;

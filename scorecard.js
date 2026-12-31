@@ -1,4 +1,4 @@
-// Reads the three CSV files in data/ and builds the summary and the scorecard.
+// Reads the three CSV files in data/ and builds the summary and the tables.
 // Everything shown comes from the CSV files. Nothing about a lab is written here.
 
 const RISKS = [
@@ -7,6 +7,25 @@ const RISKS = [
   { id: 'environment', name: 'Environment' },
   { id: 'democratic_processes', name: 'Democratic processes' },
 ];
+
+// Each lab gets one level per risk in each group (D33 in the source repository's decisions).
+const GROUPS = [
+  {
+    id: 'risk_documents',
+    name: 'Risk documents',
+    about: 'Frameworks, framework summaries, model reports, and system or model cards.',
+    types: ['framework', 'sb53_framework', 'framework_summary', 'model_report_summary', 'system_card'],
+  },
+  {
+    id: 'behaviour_rules',
+    name: 'Behaviour rules',
+    about: 'Usage policies, model specs and constitutions.',
+    types: ['usage_policy', 'model_spec'],
+  },
+];
+
+// Read, but counted in neither group.
+const NOT_COUNTED = ['eu_training_data_summary', 'eu_model_documentation_form'];
 
 const LEVEL_NAMES = ['Not mentioned', 'Listed', 'Explained', 'Assessed', 'Reported and acted on'];
 
@@ -17,6 +36,7 @@ const ANIMAL_GROUPS = {
   insects: 'insects',
   other_invertebrates: 'other sentient or probably sentient invertebrates',
   other_aquatic_animals: 'other sentient aquatic animals',
+  domestic_animals: 'domestic animals (pets)',
 };
 
 const DOC_TYPE_NAMES = {
@@ -59,12 +79,12 @@ async function start() {
     ]);
     const model = buildModel(labRows, docRows, scoreRows);
     renderHeadline(model);
-    renderScorecard(model);
+    renderScorecards(model);
   } catch (error) {
     console.error(error);
     document.getElementById('headline').replaceChildren(el('p', {}, 'No data to show.'));
     detailsHome.replaceChildren(el('p', { class: 'error' },
-      'The data could not be loaded, so the scorecard cannot be shown.'));
+      'The data could not be loaded, so the tables cannot be shown.'));
   }
 }
 
@@ -87,7 +107,7 @@ async function loadCsv(path, columns) {
 }
 
 // RFC 4180: fields may be wrapped in double quotes and then hold commas, line breaks
-// and doubled double quotes. The audit's scores.csv starts with a byte order mark.
+// and doubled double quotes. The real scores.csv starts with a byte order mark.
 function parseCsv(text) {
   if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
   const rows = [];
@@ -138,8 +158,7 @@ function buildModel(labRows, docRows, scoreRows) {
       signatory: row.signatory.toLowerCase() === 'yes',
       order: Number.parseFloat(row.order),
       index,
-      docsRead: [],
-      notFound: [],
+      docs: [],
       rows: [],
     }))
     .sort((a, b) => (b.signatory - a.signatory) || (sortKey(a) - sortKey(b)) || (a.index - b.index));
@@ -156,7 +175,10 @@ function buildModel(labRows, docRows, scoreRows) {
       console.warn(`documents.csv: lab "${doc.lab}" of "${doc.doc_id}" is not in labs.csv. Row skipped.`);
       return;
     }
-    (doc.found ? lab.docsRead : lab.notFound).push(doc);
+    if (!NOT_COUNTED.includes(doc.doc_type) && !GROUPS.some(group => group.types.includes(doc.doc_type))) {
+      console.warn(`documents.csv: type "${doc.doc_type}" of "${doc.doc_id}" is in no group, so it is not counted.`);
+    }
+    lab.docs.push(doc);
   });
 
   let lastChecked = '';
@@ -183,20 +205,20 @@ function buildModel(labRows, docRows, scoreRows) {
   }
 
   for (const lab of labs) {
-    lab.cells = {};
-    for (const risk of RISKS) {
-      const rows = lab.rows
-        .filter(row => row.risk === risk.id)
-        .sort((a, b) => a.doc.index - b.doc.index);
-      const top = rows.length ? Math.max(...rows.map(row => row.score)) : null;
-      lab.cells[risk.id] = { lab, risk, rows, top, topRows: rows.filter(row => row.score === top) };
+    lab.groups = {};
+    for (const group of GROUPS) {
+      const docsInGroup = lab.docs.filter(doc => group.types.includes(doc.doc_type));
+      const docsRead = docsInGroup.filter(doc => doc.found);
+      const cells = {};
+      for (const risk of RISKS) {
+        const rows = lab.rows
+          .filter(row => row.risk === risk.id && group.types.includes(row.doc.doc_type))
+          .sort((a, b) => a.doc.index - b.doc.index);
+        const top = rows.length ? Math.max(...rows.map(row => row.score)) : null;
+        cells[risk.id] = { lab, group, risk, rows, docsRead, top, topRows: rows.filter(row => row.score === top) };
+      }
+      lab.groups[group.id] = { docsRead, notFound: docsInGroup.filter(doc => !doc.found), cells };
     }
-    const groups = new Set(lab.rows.flatMap(row =>
-      row.animal_groups.split(';').map(group => group.trim().toLowerCase()).filter(Boolean)));
-    lab.groups = [
-      ...Object.keys(ANIMAL_GROUPS).filter(group => groups.has(group)).map(group => ANIMAL_GROUPS[group]),
-      ...[...groups].filter(group => !Object.hasOwn(ANIMAL_GROUPS, group)),
-    ];
   }
   return { labs, lastChecked };
 }
@@ -208,26 +230,37 @@ function renderHeadline(model) {
   const total = signatories.length;
   const list = el('ul', { class: 'headline' });
   for (const risk of RISKS) {
-    const levels = signatories.map(lab => lab.cells[risk.id].top ?? 0);
-    const mention = levels.filter(level => level >= 1).length;
-    const explain = levels.filter(level => level >= 2).length;
-    list.append(el('li', {},
-      el('strong', {}, `${risk.name}:`),
-      ` ${mention} of ${total} ${total === 1 ? 'signatory' : 'signatories'} mention it in at least one public document.`,
-      ` ${explain} ${explain === 1 ? 'explains' : 'explain'} it (level 2 or higher).`));
+    const sentences = GROUPS.map(group => {
+      const levels = signatories.map(lab => lab.groups[group.id].cells[risk.id].top ?? 0);
+      const mention = levels.filter(level => level >= 1).length;
+      const explain = levels.filter(level => level >= 2).length;
+      return ` ${mention} of ${total} signatories mention it in their ${group.name.toLowerCase()}, and ${explain} ${explain === 1 ? 'explains' : 'explain'} it.`;
+    });
+    list.append(el('li', {}, el('strong', {}, `${risk.name}:`), ...sentences));
   }
   const others = model.labs.length - total;
   document.getElementById('headline').replaceChildren(
     list,
-    others ? el('p', {}, `These counts cover the ${total} signatories only. The ${others === 1 ? 'lab that did not sign is' : 'labs that did not sign are'} in the table but not in these counts.`) : null,
+    el('p', {}, 'To mention a risk is level 1 or higher. To explain it is level 2 or higher.'),
+    others ? el('p', {}, `These counts cover the ${total} signatories only. The ${others === 1 ? 'lab that did not sign is' : 'labs that did not sign are'} in the tables but not in these counts.`) : null,
     el('p', {}, `Last checked: ${model.lastChecked || 'unknown'}`));
 }
 
 // ---- Scorecard ----
 
-function renderScorecard(model) {
+function renderScorecards(model) {
+  detailsHome.replaceChildren(
+    ...GROUPS.flatMap(group => [
+      el('h3', {}, group.name),
+      el('p', {}, group.about),
+      el('div', { class: 'scorecard-scroll' }, scorecardTable(model, group)),
+    ]),
+    ...uncountedDocuments(model));
+}
+
+function scorecardTable(model, group) {
   const table = el('table', { class: 'scorecard' },
-    el('caption', { class: 'visually-hidden' }, 'Highest level for each lab and risk. Each cell opens the details.'),
+    el('caption', { class: 'visually-hidden' }, `${group.name}: highest level for each lab and risk. Each cell opens the details.`),
     el('colgroup', {}, el('col', { class: 'lab-col' }), ...RISKS.map(() => el('col'))),
     el('thead', {}, el('tr', {},
       el('th', { scope: 'col' }, 'Lab'),
@@ -236,26 +269,39 @@ function renderScorecard(model) {
 
   const signatories = model.labs.filter(lab => lab.signatory);
   const others = model.labs.filter(lab => !lab.signatory);
-  table.append(el('tbody', {}, ...signatories.map(labRow)));
+  table.append(el('tbody', {}, ...signatories.map(lab => labRow(lab, group))));
   if (others.length) {
     table.append(el('tbody', {},
       el('tr', { class: 'group-row' },
         el('th', { colspan: RISKS.length + 1, scope: 'rowgroup' }, 'Did not sign the Code (comparison)')),
-      ...others.map(labRow)));
+      ...others.map(lab => labRow(lab, group))));
   }
-  detailsHome.replaceChildren(el('div', { class: 'scorecard-scroll' }, table));
+  return table;
 }
 
-function labRow(lab) {
-  const read = lab.docsRead.length;
+// The EU documents were read too, but they describe data and technical details, not risks.
+function uncountedDocuments(model) {
+  const line = (label, found) => {
+    const parts = NOT_COUNTED.map(type => {
+      const labs = model.labs.filter(lab => lab.docs.some(doc => doc.doc_type === type && doc.found === found));
+      return labs.length ? `${DOC_TYPE_NAMES[type]} (${labs.map(lab => lab.name).join(', ')})` : '';
+    }).filter(Boolean);
+    return parts.length ? el('p', { class: 'small' }, `${label}: ${parts.join('; ')}.`) : null;
+  };
+  return [line('Read, but counted in neither table', true), line('Not found', false)].filter(Boolean);
+}
+
+function labRow(lab, group) {
+  const { docsRead, notFound, cells } = lab.groups[group.id];
+  const read = docsRead.length;
   return el('tr', {},
     el('th', { scope: 'row' },
       el('span', { class: 'lab-name' }, lab.name),
       el('span', { class: 'lab-meta' }, `${read} ${read === 1 ? 'document' : 'documents'} read`),
-      lab.notFound.length
-        ? el('span', { class: 'lab-meta' }, `Not found: ${lab.notFound.map(doc => DOC_TYPE_NAMES[doc.doc_type] || doc.title || doc.doc_id).join(', ')}`)
+      notFound.length
+        ? el('span', { class: 'lab-meta' }, `Not found: ${notFound.map(doc => DOC_TYPE_NAMES[doc.doc_type] || doc.title || doc.doc_id).join(', ')}`)
         : null),
-    ...RISKS.map((risk, i) => scoreCell(lab.cells[risk.id], i === 0)));
+    ...RISKS.map((risk, i) => scoreCell(cells[risk.id], i === 0)));
 }
 
 function scoreCell(cell, isMain) {
@@ -303,6 +349,8 @@ function openDetails(td, pin) {
       if (details.getBoundingClientRect().right > document.documentElement.clientWidth - 8) {
         details.classList.add('flip');
       }
+    } else {
+      td.closest('.scorecard-scroll').after(details);
     }
   }
   if (pin && !open.pinned) {
@@ -341,17 +389,19 @@ document.addEventListener('click', event => {
 WIDE.addEventListener('change', closeDetails);
 
 function detailsContent(cell) {
-  const { lab, risk, top, rows, topRows } = cell;
+  const { lab, group, risk, docsRead, top, rows, topRows } = cell;
   const nodes = [
-    el('h3', {}, `${lab.name}: ${risk.name}`),
+    el('h3', {}, `${lab.name}: ${risk.name}, ${group.name.toLowerCase()}`),
     el('p', {}, el('span', { class: `level-chip l${top}` }, String(top)), ` ${LEVEL_NAMES[top]}`),
   ];
 
   if (top === 0) {
-    const read = lab.docsRead.length;
+    const read = docsRead.length;
     nodes.push(
-      el('p', {}, `Not mentioned in any of the ${read} ${read === 1 ? 'document' : 'documents'} read.`),
-      el('ul', {}, ...topRows.map(row => el('li', {}, docLink(row), row.note ? `: ${row.note}` : ''))));
+      el('p', {}, read === 1 ? 'Not mentioned in the one document read.' : `Not mentioned in any of the ${read} documents read.`),
+      el('ul', {}, ...topRows.map(row => el('li', {}, docLink(row), row.note ? `: ${row.note}` : '',
+        row.context ? el('blockquote', {}, `“${row.context}”`) : null,
+        row.context && row.context_page ? el('span', { class: 'meta' }, pageLabel(row.context_page)) : null))));
   } else {
     const [first, ...others] = topRows;
     nodes.push(el('p', {}, 'Document: ', docLink(first)));
@@ -369,13 +419,23 @@ function detailsContent(cell) {
   }
 
   if (risk.id === 'non_human_welfare') {
-    nodes.push(el('p', {}, `Animal groups mentioned in any document of this lab: ${lab.groups.length ? lab.groups.join('; ') : 'None'}`));
+    const animals = animalGroups(rows);
+    nodes.push(el('p', {}, `Animal groups mentioned in these documents: ${animals.length ? animals.join('; ') : 'None'}`));
   }
   if (risk.id === 'non_human_welfare' || risk.id === 'model_welfare') {
     const sentience = rows.some(row => row.sentience.toLowerCase() === 'yes');
     nodes.push(el('p', {}, `Names sentience or suffering: ${sentience ? 'yes' : 'no'}`));
   }
   return nodes;
+}
+
+function animalGroups(rows) {
+  const named = new Set(rows.flatMap(row =>
+    row.animal_groups.split(';').map(name => name.trim().toLowerCase()).filter(Boolean)));
+  return [
+    ...Object.keys(ANIMAL_GROUPS).filter(name => named.has(name)).map(name => ANIMAL_GROUPS[name]),
+    ...[...named].filter(name => !Object.hasOwn(ANIMAL_GROUPS, name)),
+  ];
 }
 
 function docLink(row) {

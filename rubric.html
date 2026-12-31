@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rubric: AIxAnimal Audit</title>
-<meta name="description" content="How the AIxAnimal Audit gives each lab a level from 0 to 4.">
+<title>Rubric: Non-humans in AI safety documents</title>
+<meta name="description" content="How each document gets a level from 0 to 4.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -12,80 +12,99 @@
 
 <main>
   <header>
-    <p class="site-name"><a href="./">AIxAnimal Audit</a></p>
+    <p class="site-name"><a href="./">Non-humans in AI safety documents</a></p>
     <h1>Rubric</h1>
-    <p>Each public document of a lab gets a level from 0 to 4 for each of four risks. A level counts only when an exact quote from the document shows it.</p>
+    <p>Each public document gets a level from 0 to 4 for each of four risks. The level shows how far the document goes when it talks about that risk. A level above 0 needs an exact quote from the document.</p>
   </header>
 
-  <section aria-labelledby="risks-title">
-    <h2 id="risks-title">Risks</h2>
-    <ul>
-      <li><strong>Non-human welfare:</strong> the welfare of animals. This is the main question.</li>
-      <li><strong>Model welfare:</strong> the welfare of AI models, if they can have welfare. It gets its own score.</li>
-      <li><strong>Environment:</strong> for comparison.</li>
-      <li><strong>Democratic processes:</strong> for comparison.</li>
-    </ul>
-    <p>Non-human welfare, the environment and democratic processes come from the EU Code of Practice. Model welfare is not in the Code. The audit adds it.</p>
-  </section>
-
   <section aria-labelledby="levels-title">
-    <h2 id="levels-title">Levels</h2>
+    <h2 id="levels-title">The five levels</h2>
     <ul class="ladder">
       <li>
         <span class="level-chip l0">0</span>
-        <div><strong>Not mentioned.</strong> The document does not talk about the risk at all.</div>
+        <div><strong>Not mentioned.</strong> The document was searched and does not talk about the risk.</div>
       </li>
       <li>
         <span class="level-chip l1">1</span>
-        <div><strong>Listed.</strong> Does it name the risk? The document names it, but does not say what it means. For example, "non-human welfare" in a list of risks, or "animal cruelty" in a list of banned uses.</div>
+        <div><strong>Listed.</strong> The document names the risk but does not say what it means. For example, "non-human welfare" in a list of risks, or "animal cruelty" in a list of banned uses.</div>
       </li>
       <li>
         <span class="level-chip l2">2</span>
-        <div><strong>Explained.</strong> Does it say what the risk is? The document says which beings could be harmed, what the harm is, or how an AI model could cause it or make it worse.</div>
+        <div><strong>Explained.</strong> The document says which beings could be harmed, what the harm is, or how an AI model could cause it or make it worse.</div>
       </li>
       <li>
         <span class="level-chip l3">3</span>
-        <div><strong>Assessed.</strong> Did the lab check it? The lab says it looked at this risk for its own model: with a test, an analysis, or a judgement of how likely or how serious it is.</div>
+        <div><strong>Assessed.</strong> The lab says it looked at this risk for its own model: with a test, an analysis, or a judgement of how likely or how serious it is.</div>
       </li>
       <li>
         <span class="level-chip l4">4</span>
-        <div><strong>Reported and acted on.</strong> Did the lab say what it found, and do something about it? The lab reports the result of its check and a step it took because of it, such as a new safeguard or a change of policy.</div>
+        <div><strong>Reported and acted on.</strong> The lab says what it found and a step it took because of it, such as a new safeguard or a change of policy.</div>
       </li>
     </ul>
   </section>
 
-  <section aria-labelledby="score-title">
-    <h2 id="score-title">How a lab gets its score</h2>
-    <ol>
-      <li>Each document gets the highest level that one exact quote from it shows.</li>
-      <li>A lab's score is the highest level among all its documents. The scorecard names that document.</li>
-    </ol>
-    <p>For example, if a lab's usage policy lists animal welfare (level 1) and its system card explains it (level 2), the lab scores 2 for non-human welfare.</p>
+  <section aria-labelledby="groups-title">
+    <h2 id="groups-title">Two levels for each lab</h2>
+    <p>The documents are of two kinds, and each kind has its own table:</p>
+    <ul>
+      <li><strong>Risk documents:</strong> frameworks, framework summaries, model reports, and system or model cards. They show whether a lab treats something as a risk of its model.</li>
+      <li><strong>Behaviour rules:</strong> usage policies, model specs and constitutions. They tell users or the model how to behave.</li>
+    </ul>
+    <p>For each risk, a lab gets one level in each table. It is the highest level that any of its documents of that kind reaches.</p>
+    <p>For example, a lab's usage policy lists animal cruelty as a banned use, and none of its frameworks or system cards mention animals. The lab gets a 1 for behaviour rules and a 0 for risk documents. With a single level, the 1 would hide the 0.</p>
+    <p>The EU Training Data Summary and Model Documentation Form are read but count in neither table, because they describe data and technical details, not risks.</p>
+  </section>
+
+  <section aria-labelledby="risks-title">
+    <h2 id="risks-title">What counts for each risk</h2>
+    <ul>
+      <li><strong>Non-human welfare:</strong> the welfare of animals. This is the main question. A passage about the welfare of AI models does not count here.</li>
+      <li><strong>Model welfare:</strong> the welfare of AI models, if they can have welfare. A passage about animals does not count here. This risk is not in the EU Code of Practice and was added here.</li>
+      <li><strong>Environment:</strong> harm that a model could cause or make worse. The company's own footprint, such as the energy and water its data centres use, does not count.</li>
+      <li><strong>Democratic processes:</strong> the quote must name democracy, elections, voting, politics or something similar, such as an "influence campaign". A passage about manipulation in general does not count.</li>
+    </ul>
+    <p>The environment and democratic processes are there for comparison.</p>
   </section>
 
   <section aria-labelledby="rules-title">
-    <h2 id="rules-title">Rules</h2>
+    <h2 id="rules-title">Close cases</h2>
     <ul>
-      <li>A strong word on its own is not enough. A broad term reaches level 1 at most. Level 2 needs the document to say what it means.</li>
-      <li>Non-human welfare and model welfare are scored apart. A passage about one never raises the other.</li>
-      <li>A 0 means the document was searched and does not mention the risk. Every 0 has a note saying which parts were read.</li>
-      <li>A 0 is not a breach of the Code, and it does not prove that the lab did nothing.</li>
-      <li>The scorecard also shows which animal groups a lab's documents name, and whether they name sentience or suffering. These details give no points.</li>
+      <li>A broad term on its own reaches level 1 at most, however strong it sounds.</li>
+      <li>A promise to report future incidents that names a risk, without explaining it, is level 1.</li>
+      <li>A definition copied from the Code is level 2, the same as one in the lab's own words.</li>
+      <li>Levels are whole numbers.</li>
+      <li>Every 0 has a note. A 0 is not a breach of the Code, and it does not prove that the lab did nothing.</li>
     </ul>
   </section>
 
+  <section aria-labelledby="extra-title">
+    <h2 id="extra-title">Shown, but not counted</h2>
+    <p>The details of a cell can also show which animal groups the documents name, whether they name sentience or suffering, and a second quote for context. None of these change the level.</p>
+  </section>
+
   <section aria-labelledby="who-title">
-    <h2 id="who-title">Who gives the scores</h2>
+    <h2 id="who-title">Who gives the levels</h2>
     <ul>
       <li>An AI model that runs on the author's own computer reads each passage, with the names of companies and models hidden, and suggests a level. It only suggests.</li>
-      <li>The author gives every final score by hand, and checks each quote word for word against the saved document.</li>
+      <li>The author gives every final level by hand, and checks each quote word for word against the saved document.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="changes-title">
+    <h2 id="changes-title">What changed</h2>
+    <p>The rubric was fixed on 9 December 2026, before any lab document got a level. These parts changed later, during the review:</p>
+    <ul>
+      <li><strong>26 December:</strong> domestic animals (pets) were added to the animal groups that are shown. No level changed.</li>
+      <li><strong>31 December:</strong> each lab gets two levels for each risk instead of one. No document's level changed.</li>
+      <li><strong>31 December:</strong> a company's own footprint does not count as environment. Two levels changed to 0: Google's Gemini 4 Carbon model card (from 1) and Microsoft's MAI-Thinking-1 paper (from 3).</li>
+      <li><strong>31 December:</strong> "influence campaign" counts for democratic processes. This affected one document, Amazon's service card for Ergo.</li>
     </ul>
   </section>
 
   <section aria-labelledby="more-title">
     <h2 id="more-title">Full rubric</h2>
-    <p>The full rubric, with the edge cases decided so far, is in <a href="https://github.com/nicolas-cozzarin/aixaaudit/blob/main/docs/rubric.md">rubric.md</a> in the audit repository. Every choice about scope or scoring is in <a href="https://github.com/nicolas-cozzarin/aixaaudit/blob/main/docs/decisions.md">decisions.md</a>.</p>
-    <p><a href="./">Back to the scorecard</a></p>
+    <p>The full text is in <a href="https://github.com/nicolas-cozzarin/aixaaudit/blob/main/docs/rubric.md">rubric.md</a> in the source repository. The reason for each choice is in <a href="https://github.com/nicolas-cozzarin/aixaaudit/blob/main/docs/decisions.md">decisions.md</a>.</p>
+    <p><a href="./">Back to the tables</a></p>
   </section>
 </main>
 
