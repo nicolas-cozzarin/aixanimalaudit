@@ -55,7 +55,10 @@ main, footer {
 main p, main ul, main ol, footer p, .details { max-width: 40rem; }
 
 h1 { font-size: 1.9rem; line-height: 1.25; margin: 0.25rem 0 1rem; }
+header > h1:first-child { margin-top: 2rem; }
 h2 { font-size: 1.35rem; margin: 2.5rem 0 0.75rem; }
+
+.subtitle { font-size: 1.15rem; color: var(--muted); margin: -0.5rem 0 1.25rem; }
 
 .site-name {
   margin: 2rem 0 0;

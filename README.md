@@ -1,8 +1,8 @@
-# AIxAnimal
+# Non-humans in AI safety documents
 
-A website that shows what the public documents of eight AI labs say about non-human welfare, with the exact quotes and links to the sources.
+A review of what eight AI companies publish about animals and model welfare, with the exact quotes and links to the sources.
 
-Address: https://nicolas-cozzarin.github.io/aixanimalaudit/
+Address: https://nicolas-cozzarin.github.io/nonhumans-in-ai-safety-documents/
 
 The method, rubric, keywords, decisions, code and data are in the source repository: https://github.com/nicolas-cozzarin/aixaaudit.
 
