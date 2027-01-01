@@ -6,7 +6,7 @@ Address: https://nicolas-cozzarin.github.io/nonhumans-in-ai-safety-documents/
 
 The method, rubric, keywords, decisions, code and data are in the source repository: https://github.com/nicolas-cozzarin/aixaaudit.
 
-The site is plain HTML, CSS and one JavaScript file. There is no build step. The page reads three CSV files from `data/` and builds the summary and the tables from them. Each lab gets two levels per risk, one for its risk documents and one for its behaviour rules. The groups are set at the top of `scorecard.js` and match the ones in the source repository.
+The site is plain HTML, CSS and one JavaScript file. There is no build step. The page reads four CSV files from `data/` and builds the summary and the tables from them. Each lab gets two levels per risk, one for its risk documents and one for its behaviour rules. The groups are set at the top of `scorecard.js` and match the ones in the source repository.
 
 ## Run it locally
 
@@ -20,10 +20,8 @@ Then open http://localhost:8000. Opening `index.html` directly will not load the
 
 ## Update the data
 
-1. Copy `data/scores.csv` and `data/documents.csv` from https://github.com/nicolas-cozzarin/aixaaudit into `data/`, unchanged.
+1. Copy `data/scores.csv`, `data/documents.csv` and `data/extra_quotes.csv` from https://github.com/nicolas-cozzarin/aixaaudit into `data/`, unchanged.
 2. If the labs change, edit `data/labs.csv`: the lab ids used in `documents.csv`, the names to show, signatory `yes` or `no`, and the order.
-
-To show made-up data again, set `data-prototype="true"` on the `<body>` tag in `index.html`. That brings back the prototype banner.
 
 Pilot documents, and documents whose note starts with "Not used" or "Not scored", are ignored automatically, together with their scores. A document with no url counts as searched for and not found. Rows the page cannot use are skipped and listed as warnings in the browser console.
 
@@ -36,6 +34,7 @@ Pilot documents, and documents whose note starts with "Not used" or "Not scored"
 - `data/labs.csv`: `lab,name,signatory,order`
 - `data/documents.csv`: the same columns as the file in the source repository.
 - `data/scores.csv`: the same columns as the file in the source repository.
+- `data/extra_quotes.csv`: more quotes for the boxes, with the same columns as the file in the source repository: `doc_id,risk,quote,page,note`. They never change a level.
 - `.nojekyll`: tells GitHub Pages to serve the files as they are.
 
 ## Custom domain

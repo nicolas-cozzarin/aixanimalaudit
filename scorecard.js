@@ -1,4 +1,4 @@
-// Reads the three CSV files in data/ and builds the summary and the tables.
+// Reads the four CSV files in data/ and builds the summary and the tables.
 // Everything shown comes from the CSV files. Nothing about a lab is written here.
 
 const RISKS = [
@@ -9,22 +9,21 @@ const RISKS = [
 ];
 
 // Each lab gets one level per risk in each group (D33 in the source repository's decisions).
+// The id is also the id of the element in index.html that holds the table.
 const GROUPS = [
   {
     id: 'risk_documents',
     name: 'Risk documents',
-    about: 'Frameworks, framework summaries, model reports, and system or model cards.',
     types: ['framework', 'sb53_framework', 'framework_summary', 'model_report_summary', 'system_card'],
   },
   {
     id: 'behaviour_rules',
     name: 'Behaviour rules',
-    about: 'Usage policies, model specs and constitutions.',
     types: ['usage_policy', 'model_spec'],
   },
 ];
 
-// Read, but counted in neither group.
+// Searched, but counted in neither group.
 const NOT_COUNTED = ['eu_training_data_summary', 'eu_model_documentation_form'];
 
 const LEVEL_NAMES = ['Not mentioned', 'Listed', 'Explained', 'Assessed', 'Reported and acted on'];
@@ -57,6 +56,7 @@ const COLUMNS = {
     'wayback_url', 'pages', 'file', 'confirmed', 'note'],
   scores: ['lab', 'doc_id', 'title', 'risk', 'score', 'quote', 'page', 'url', 'note', 'context',
     'context_page', 'sentience', 'animal_groups', 'checked_on'],
+  extraQuotes: ['doc_id', 'risk', 'quote', 'page', 'note'],
 };
 
 const WIDE = window.matchMedia('(min-width: 50rem)');
@@ -72,17 +72,19 @@ start();
 
 async function start() {
   try {
-    const [labRows, docRows, scoreRows] = await Promise.all([
+    const [labRows, docRows, scoreRows, extraRows] = await Promise.all([
       loadCsv('data/labs.csv', COLUMNS.labs),
       loadCsv('data/documents.csv', COLUMNS.documents),
       loadCsv('data/scores.csv', COLUMNS.scores),
+      loadCsv('data/extra_quotes.csv', COLUMNS.extraQuotes),
     ]);
-    const model = buildModel(labRows, docRows, scoreRows);
+    const model = buildModel(labRows, docRows, scoreRows, extraRows);
     renderHeadline(model);
     renderScorecards(model);
   } catch (error) {
     console.error(error);
-    document.getElementById('headline').replaceChildren(el('p', {}, 'No data to show.'));
+    document.getElementById('headline').replaceChildren(
+      el('tr', {}, el('td', { colspan: GROUPS.length + 1 }, 'No data to show.')));
     detailsHome.replaceChildren(el('p', { class: 'error' },
       'The data could not be loaded, so the tables cannot be shown.'));
   }
@@ -148,7 +150,7 @@ function isIgnored(doc) {
   return doc.doc_type === 'pilot' || /^not (used|scored)/i.test(doc.note);
 }
 
-function buildModel(labRows, docRows, scoreRows) {
+function buildModel(labRows, docRows, scoreRows, extraRows) {
   const sortKey = lab => (Number.isFinite(lab.order) ? lab.order : Infinity);
   const labs = labRows
     .filter(row => row.lab)
@@ -190,7 +192,7 @@ function buildModel(labRows, docRows, scoreRows) {
       !lab ? `lab "${row.lab}" is not in labs.csv` :
       !doc ? `document "${row.doc_id}" is not in documents.csv` :
       doc.lab !== row.lab ? `document "${row.doc_id}" belongs to lab "${doc.lab}"` :
-      !doc.found ? `document "${row.doc_id}" has no url, so it was not read` :
+      !doc.found ? `document "${row.doc_id}" has no url, so it was not searched` :
       !RISKS.some(risk => risk.id === row.risk) ? `unknown risk "${row.risk}"` :
       !/^[0-4]$/.test(row.score) ? `score "${row.score}" is not a whole number from 0 to 4` :
       '';
@@ -198,9 +200,16 @@ function buildModel(labRows, docRows, scoreRows) {
       console.warn(`scores.csv: ${problem}. Row skipped.`, row);
       continue;
     }
-    lab.rows.push({ ...row, score: Number(row.score), doc });
+    lab.rows.push({ ...row, score: Number(row.score), doc, related: relatedQuotes(row, extraRows) });
     if (/^\d{4}-\d{2}-\d{2}$/.test(row.checked_on) && row.checked_on > lastChecked) {
       lastChecked = row.checked_on;
+    }
+  }
+
+  const scored = new Set(scoreRows.map(row => `${row.doc_id} ${row.risk}`));
+  for (const row of extraRows) {
+    if (!scored.has(`${row.doc_id} ${row.risk}`)) {
+      console.warn(`extra_quotes.csv: no level for "${row.doc_id}" and "${row.risk}". Row skipped.`, row);
     }
   }
 
@@ -208,54 +217,45 @@ function buildModel(labRows, docRows, scoreRows) {
     lab.groups = {};
     for (const group of GROUPS) {
       const docsInGroup = lab.docs.filter(doc => group.types.includes(doc.doc_type));
-      const docsRead = docsInGroup.filter(doc => doc.found);
+      const searched = docsInGroup.filter(doc => doc.found);
       const cells = {};
       for (const risk of RISKS) {
         const rows = lab.rows
           .filter(row => row.risk === risk.id && group.types.includes(row.doc.doc_type))
           .sort((a, b) => a.doc.index - b.doc.index);
         const top = rows.length ? Math.max(...rows.map(row => row.score)) : null;
-        cells[risk.id] = { lab, group, risk, rows, docsRead, top, topRows: rows.filter(row => row.score === top) };
+        cells[risk.id] = { lab, group, risk, rows, searched, top };
       }
-      lab.groups[group.id] = { docsRead, notFound: docsInGroup.filter(doc => !doc.found), cells };
+      lab.groups[group.id] = { searched, notFound: docsInGroup.filter(doc => !doc.found), cells };
     }
   }
   return { labs, lastChecked };
+}
+
+// The context quote of a score, then the extra quotes of the same document and risk.
+function relatedQuotes(row, extraRows) {
+  const context = row.context ? [{ quote: row.context, page: row.context_page, note: '' }] : [];
+  return [...context, ...extraRows.filter(extra => extra.doc_id === row.doc_id && extra.risk === row.risk)];
 }
 
 // ---- Summary ----
 
 function renderHeadline(model) {
   const signatories = model.labs.filter(lab => lab.signatory);
-  const total = signatories.length;
-  const list = el('ul', { class: 'headline' });
-  for (const risk of RISKS) {
-    const sentences = GROUPS.map(group => {
-      const levels = signatories.map(lab => lab.groups[group.id].cells[risk.id].top ?? 0);
-      const mention = levels.filter(level => level >= 1).length;
-      const explain = levels.filter(level => level >= 2).length;
-      return ` ${mention} of ${total} signatories mention it in their ${group.name.toLowerCase()}, and ${explain} ${explain === 1 ? 'explains' : 'explain'} it.`;
-    });
-    list.append(el('li', {}, el('strong', {}, `${risk.name}:`), ...sentences));
-  }
-  const others = model.labs.length - total;
-  document.getElementById('headline').replaceChildren(
-    list,
-    el('p', {}, 'To mention a risk is level 1 or higher. To explain it is level 2 or higher.'),
-    others ? el('p', {}, `These counts cover the ${total} signatories only. The ${others === 1 ? 'lab that did not sign is' : 'labs that did not sign are'} in the tables but not in these counts.`) : null,
-    el('p', {}, `Last checked: ${model.lastChecked || 'unknown'}`));
+  const mentions = (risk, group) => signatories.filter(lab => lab.groups[group.id].cells[risk.id].top >= 1).length;
+  document.getElementById('headline').replaceChildren(...RISKS.map(risk => el('tr', {},
+    el('th', { scope: 'row' }, risk.name),
+    ...GROUPS.map(group => el('td', {}, String(mentions(risk, group)))))));
+  document.getElementById('last-checked').textContent = `Last checked: ${model.lastChecked || 'unknown'}`;
 }
 
 // ---- Scorecard ----
 
 function renderScorecards(model) {
-  detailsHome.replaceChildren(
-    ...GROUPS.flatMap(group => [
-      el('h3', {}, group.name),
-      el('p', {}, group.about),
-      el('div', { class: 'scorecard-scroll' }, scorecardTable(model, group)),
-    ]),
-    ...uncountedDocuments(model));
+  for (const group of GROUPS) {
+    document.getElementById(group.id).replaceChildren(scorecardTable(model, group));
+  }
+  document.getElementById('uncounted').replaceChildren(...uncountedDocuments(model));
 }
 
 function scorecardTable(model, group) {
@@ -279,7 +279,7 @@ function scorecardTable(model, group) {
   return table;
 }
 
-// The EU documents were read too, but they describe data and technical details, not risks.
+// The EU documents were searched too, but they describe data and technical details.
 function uncountedDocuments(model) {
   const line = (label, found) => {
     const parts = NOT_COUNTED.map(type => {
@@ -288,16 +288,16 @@ function uncountedDocuments(model) {
     }).filter(Boolean);
     return parts.length ? el('p', { class: 'small' }, `${label}: ${parts.join('; ')}.`) : null;
   };
-  return [line('Read, but counted in neither table', true), line('Not found', false)].filter(Boolean);
+  return [line('Searched, but counted in neither table', true), line('Not found', false)].filter(Boolean);
 }
 
 function labRow(lab, group) {
-  const { docsRead, notFound, cells } = lab.groups[group.id];
-  const read = docsRead.length;
+  const { searched, notFound, cells } = lab.groups[group.id];
+  const count = searched.length;
   return el('tr', {},
     el('th', { scope: 'row' },
       el('span', { class: 'lab-name' }, lab.name),
-      el('span', { class: 'lab-meta' }, `${read} ${read === 1 ? 'document' : 'documents'} read`),
+      el('span', { class: 'lab-meta' }, `${count} ${count === 1 ? 'document' : 'documents'} searched`),
       notFound.length
         ? el('span', { class: 'lab-meta' }, `Not found: ${notFound.map(doc => DOC_TYPE_NAMES[doc.doc_type] || doc.title || doc.doc_id).join(', ')}`)
         : null),
@@ -346,17 +346,31 @@ function openDetails(td, pin) {
     if (WIDE.matches) {
       details.classList.add('popover');
       td.append(details);
-      if (details.getBoundingClientRect().right > document.documentElement.clientWidth - 8) {
-        details.classList.add('flip');
-      }
+      placePopover(td);
     } else {
       td.closest('.scorecard-scroll').after(details);
     }
+    details.scrollTop = 0;
+    // With a tab stop, a box that scrolls can be scrolled with the keyboard in every browser.
+    if (details.scrollHeight > details.clientHeight) details.tabIndex = 0;
   }
   if (pin && !open.pinned) {
     open.pinned = true;
     if (!WIDE.matches) details.scrollIntoView({ block: 'nearest' });
   }
+}
+
+// Opens the box on the side with more room, so it always fits on the screen and scrolls if it is long.
+function placePopover(td) {
+  const margin = 8;
+  const { clientWidth, clientHeight } = document.documentElement;
+  const cell = td.getBoundingClientRect();
+  const above = cell.top - margin;
+  const below = clientHeight - cell.bottom - margin;
+  const opensAbove = details.offsetHeight > below && above > below;
+  details.classList.toggle('above', opensAbove);
+  details.style.maxHeight = `${Math.max(opensAbove ? above : below, 160)}px`;
+  details.classList.toggle('flip', details.getBoundingClientRect().right > clientWidth - margin);
 }
 
 function closeDetails() {
@@ -365,7 +379,9 @@ function closeDetails() {
   open = { td: null, pinned: false };
   td.querySelector('button').setAttribute('aria-expanded', 'false');
   details.hidden = true;
-  details.classList.remove('popover', 'flip');
+  details.classList.remove('popover', 'flip', 'above');
+  details.style.maxHeight = '';
+  details.removeAttribute('tabindex');
   detailsHome.after(details);
   details.replaceChildren();
 }
@@ -389,44 +405,51 @@ document.addEventListener('click', event => {
 WIDE.addEventListener('change', closeDetails);
 
 function detailsContent(cell) {
-  const { lab, group, risk, docsRead, top, rows, topRows } = cell;
-  const nodes = [
-    el('h3', {}, `${lab.name}: ${risk.name}, ${group.name.toLowerCase()}`),
-    el('p', {}, el('span', { class: `level-chip l${top}` }, String(top)), ` ${LEVEL_NAMES[top]}`),
-  ];
+  const { lab, group, risk, searched, top, rows } = cell;
+  const nodes = [el('h3', {}, `${lab.name}: ${risk.name}, ${group.name.toLowerCase()}`)];
+  const mentioned = rows.filter(row => row.score > 0).sort((a, b) => b.score - a.score);
+  const notMentioned = rows.filter(row => row.score === 0);
+  const withQuotes = notMentioned.filter(row => row.related.length);
 
   if (top === 0) {
-    const read = docsRead.length;
     nodes.push(
-      el('p', {}, read === 1 ? 'Not mentioned in the one document read.' : `Not mentioned in any of the ${read} documents read.`),
-      el('ul', {}, ...topRows.map(row => el('li', {}, docLink(row), row.note ? `: ${row.note}` : '',
-        row.context ? el('blockquote', {}, `“${row.context}”`) : null,
-        row.context && row.context_page ? el('span', { class: 'meta' }, pageLabel(row.context_page)) : null))));
+      levelLine(0),
+      el('p', {}, searched.length === 1
+        ? 'Not mentioned in the one document searched.'
+        : `Not mentioned in any of the ${searched.length} documents searched.`),
+      ...withQuotes.map(documentDetails),
+      ...notMentioned.filter(row => !row.related.length).map(documentDetails));
   } else {
-    const [first, ...others] = topRows;
-    nodes.push(el('p', {}, 'Document: ', docLink(first)));
-    if (first.quote) nodes.push(el('blockquote', {}, `“${first.quote}”`));
-    if (first.page) nodes.push(el('p', { class: 'meta' }, pageLabel(first.page)));
-    if (first.note) nodes.push(el('p', {}, first.note));
-    if (first.context) {
-      nodes.push(el('h4', {}, 'Context'), el('blockquote', {}, `“${first.context}”`));
-      if (first.context_page) nodes.push(el('p', { class: 'meta' }, pageLabel(first.context_page)));
-    }
-    if (others.length) {
-      nodes.push(el('h4', {}, 'Also at this level'),
-        el('ul', {}, ...others.map(row => el('li', {}, docLink(row), row.page ? ` (${pageLabel(row.page)})` : ''))));
-    }
+    nodes.push(...mentioned.map(documentDetails), ...withQuotes.map(documentDetails));
   }
 
-  if (risk.id === 'non_human_welfare') {
-    const animals = animalGroups(rows);
-    nodes.push(el('p', {}, `Animal groups mentioned in these documents: ${animals.length ? animals.join('; ') : 'None'}`));
-  }
-  if (risk.id === 'non_human_welfare' || risk.id === 'model_welfare') {
+  const animals = risk.id === 'non_human_welfare' ? animalGroups(rows) : [];
+  if (animals.length) nodes.push(el('p', {}, `Animals named in these documents: ${animals.join('; ')}`));
+  if (top > 0 && (risk.id === 'non_human_welfare' || risk.id === 'model_welfare')) {
     const sentience = rows.some(row => row.sentience.toLowerCase() === 'yes');
     nodes.push(el('p', {}, `Names sentience or suffering: ${sentience ? 'yes' : 'no'}`));
   }
   return nodes;
+}
+
+// One document in the box: its level and quote if it has one, its note, and its related quotes.
+function documentDetails(row) {
+  return el('div', { class: 'document' },
+    el('h4', {}, docLink(row)),
+    row.score > 0 ? levelLine(row.score) : null,
+    row.quote ? el('blockquote', {}, `“${row.quote}”`) : null,
+    row.quote && row.page ? el('p', { class: 'meta' }, pageLabel(row.page)) : null,
+    row.note ? el('p', {}, row.note) : null,
+    row.related.length ? el('h5', {}, 'Related quotes') : null,
+    ...row.related.flatMap(({ quote, page, note }) => [
+      el('blockquote', {}, `“${quote}”`),
+      page ? el('p', { class: 'meta' }, el('a', { href: passageUrl(row, quote, page) }, pageLabel(page))) : null,
+      note ? el('p', {}, note) : null,
+    ]));
+}
+
+function levelLine(level) {
+  return el('p', {}, el('span', { class: `level-chip l${level}` }, String(level)), ` ${LEVEL_NAMES[level]}`);
 }
 
 function animalGroups(rows) {
@@ -440,15 +463,19 @@ function animalGroups(rows) {
 
 function docLink(row) {
   const title = row.doc.title || row.title || row.doc_id;
-  const url = safeUrl(row.url || row.doc.url);
-  if (!url) return el('span', {}, title);
-  return el('a', { href: pdfPageUrl(url, row.page, row.doc.file) }, title);
+  const url = passageUrl(row, row.quote, row.page);
+  return url ? el('a', { href: url }, title) : el('span', {}, title);
 }
 
-// Links to the page inside a PDF, which most browsers open at that page.
-function pdfPageUrl(url, page, file) {
-  const isPdf = /\.pdf$/i.test(url.split(/[?#]/)[0]) || /\.pdf$/i.test(file);
-  return isPdf && /^\d+$/.test(page) && !url.includes('#') ? `${url}#page=${page}` : url;
+// Links to the page inside a PDF, or to the first words of the quote on a web page.
+// Browsers that cannot do this open the document at the top.
+function passageUrl(row, quote, page) {
+  const url = safeUrl(row.url || row.doc.url);
+  if (!url || url.includes('#')) return url;
+  const isPdf = /\.pdf$/i.test(url.split('?')[0]) || /\.pdf$/i.test(row.doc.file);
+  if (isPdf) return /^\d+$/.test(page) ? `${url}#page=${page}` : url;
+  const words = quote.split(/\s+/).slice(0, 6).join(' ');
+  return words ? `${url}#:~:text=${encodeURIComponent(words).replace(/-/g, '%2D')}` : url;
 }
 
 function pageLabel(page) {
