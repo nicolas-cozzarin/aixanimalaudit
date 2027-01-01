@@ -5,76 +5,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Non-humans in AI safety documents</title>
 <meta name="description" content="A review of what eight AI companies publish about animals and model welfare.">
+<meta property="og:title" content="Non-humans in AI safety documents">
+<meta property="og:description" content="A review of what eight AI companies publish about animals and model welfare">
+<meta property="og:url" content="https://nicolas-cozzarin.github.io/nonhumans-in-ai-safety-documents/">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script src="scorecard.js" defer></script>
 </head>
-<body data-prototype="false">
-
-<div class="banner prototype-only" role="note">
-  <strong>Prototype.</strong> Every lab, score and quote on this page is made up to show how the page will look. Real data will replace them.
-</div>
+<body>
 
 <main>
   <header>
     <h1>Non-humans in AI safety documents</h1>
     <p class="subtitle">A review of what eight AI companies publish about animals and model welfare</p>
-    <p>For each lab, this page shows the exact words, the document they come from and a link to it. Here, non-human welfare means the welfare of animals. Model welfare means the welfare of AI models, if they can have welfare. The two are shown apart.</p>
+    <p>Seven AI companies signed an EU code that names non-human welfare as an example of a risk. This page shows whether their public documents mention it, with the exact words. Here, non-human welfare means the welfare of animals.</p>
     <p>The EU General-Purpose AI Code of Practice gives examples of risks that signatories draw on when they list the risks of their models. They include risks to “the environment, non-human welfare, economic security, and democratic processes” (<a href="https://code-of-practice.ai/?section=safety-security#appendix-1-1-types-of-risks">Safety and Security chapter, Appendix 1.1</a>, page 34 of the <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118119">official PDF</a>).</p>
-    <p>Seven of the labs signed the Code. xAI signed only the Safety and Security chapter. Meta did not sign and is included for comparison.</p>
+    <p>The page also covers model welfare, which means the welfare of AI models, if they can have it. The environment and democratic processes are there to compare.</p>
+    <p>xAI signed only the Safety and Security chapter of the Code. An eighth company, Meta, did not sign and is included for comparison.</p>
   </header>
 
   <section aria-labelledby="summary-title">
     <h2 id="summary-title">Summary</h2>
-    <div id="headline"><p>Loading the data.</p></div>
-  </section>
-
-  <section aria-labelledby="scorecard-title" class="wide">
-    <h2 id="scorecard-title">What each lab says</h2>
-    <p>Hover, focus or tap a cell to read what the lab says, in which document, and on which page or section. There are two tables: one for risk documents and one for behaviour rules. The number in a cell shows how far the text goes, from 0 (not mentioned) to 4 (reported and acted on). It is the highest level among the lab's documents in that table.</p>
-    <div id="scorecard">
-      <noscript><p>The tables need JavaScript. The data is in the CSV files listed under Data.</p></noscript>
+    <div class="table-scroll">
+      <table class="text-table">
+        <caption>Number of signatories, out of seven, that mention each risk (level 1 or higher). Meta did not sign and is not counted here.</caption>
+        <thead>
+          <tr><th scope="col">Risk</th><th scope="col">In risk documents</th><th scope="col">In behaviour rules</th></tr>
+        </thead>
+        <tbody id="headline"><tr><td colspan="3">Loading the data.</td></tr></tbody>
+      </table>
     </div>
-    <div id="details" class="details" role="region" aria-label="Quote and details" hidden></div>
-    <p class="small">The animal groups and the line on sentience or suffering do not change the level.</p>
+    <p id="last-checked"></p>
   </section>
 
   <section aria-labelledby="levels-title">
     <h2 id="levels-title">Levels</h2>
     <p>A document's level is the highest level that one exact quote supports. The tables show each lab's highest level and name the document behind it. See the <a href="rubric.html">rubric</a>.</p>
     <div class="table-scroll">
-      <table class="levels">
+      <table class="text-table levels">
         <thead>
-          <tr><th scope="col">Level</th><th scope="col">Name</th><th scope="col">What the quote shows</th></tr>
+          <tr><th scope="col">Level</th><th scope="col">Name</th><th scope="col">What the quote shows</th><th scope="col">Example</th></tr>
         </thead>
         <tbody>
-          <tr><td><span class="level-chip l0">0</span></td><td>Not mentioned</td><td>Nothing. The document was searched and does not mention the risk.</td></tr>
-          <tr><td><span class="level-chip l1">1</span></td><td>Listed</td><td>The document names the risk, or uses a broad term for it, without saying what it means.</td></tr>
-          <tr><td><span class="level-chip l2">2</span></td><td>Explained</td><td>The document says what the risk is: which beings are affected, what the harm is, or how a model could cause it or make it worse.</td></tr>
-          <tr><td><span class="level-chip l3">3</span></td><td>Assessed</td><td>The lab says it assessed this risk for its model: an evaluation, a test, an analysis, or a judgement of how likely or how severe it is.</td></tr>
-          <tr><td><span class="level-chip l4">4</span></td><td>Reported and acted on</td><td>The lab reports what the assessment found and a step it took because of it.</td></tr>
+          <tr><td><span class="level-chip l0">0</span></td><td>Not mentioned</td><td>The document was searched and does not mention the risk.</td><td></td></tr>
+          <tr><td><span class="level-chip l1">1</span></td><td>Listed</td><td>The document names the risk, or uses a broad term for it, without saying what it means.</td><td>“Engaging in animal cruelty”, in a list of banned uses (<a href="https://x.ai/legal/acceptable-use-policy#:~:text=Engaging%20in%20animal%20cruelty">xAI, usage policy</a>)</td></tr>
+          <tr><td><span class="level-chip l2">2</span></td><td>Explained</td><td>The document says what the risk is: which beings are affected, what the harm is, or how a model could cause it or make it worse.</td><td>“Generate or disseminate false or misleading information in political and electoral contexts, including about candidates, parties, policies, voting procedures, or election security” (<a href="https://assets.claude.com/88cf16e8b7d203be16d2c726bcd28a6ec7c7f5c8.pdf#page=8">Anthropic, usage policy</a>)</td></tr>
+          <tr><td><span class="level-chip l3">3</span></td><td>Assessed</td><td>The lab says it assessed this risk for its model: an evaluation, a test, an analysis, or a judgement of how likely or how severe it is.</td><td>“we partnered with Alice.io to test Ergo's ability to operate a multi-agent covert influence campaign” (<a href="https://docs.aws.amazon.com/ai/responsible-ai/amazon-ergo/overview.html#:~:text=we%20partnered%20with%20Alice.io%20to%20test">Amazon, service card</a>)</td></tr>
+          <tr><td><span class="level-chip l4">4</span></td><td>Reported and acted on</td><td>The lab reports what the assessment found and a step it took because of it.</td><td></td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
+  <section aria-labelledby="scorecard-title" class="wide">
+    <h2 id="scorecard-title">What each lab says</h2>
+    <p>Hover over a cell, or tap it, to read the quotes. The number goes from 0 (not mentioned) to 4 (reported and acted on). It is the highest level among the lab's documents in that table.</p>
+    <div id="scorecard">
+      <noscript><p>The tables need JavaScript. The data is in the CSV files listed under Data.</p></noscript>
+
+      <h3>Risk documents</h3>
+      <p>Safety frameworks, model reports, and system or model cards. This is where a lab writes about the dangers of its models.</p>
+      <div class="scorecard-scroll" id="risk_documents"></div>
+
+      <h3>Behaviour rules</h3>
+      <p>Usage policies, model specs and constitutions. This is where a lab writes what users and the model should do.</p>
+      <p>Anthropic and OpenAI publish a long document on how their models should behave: <a href="https://assets.claude.com/d0636f72a9493d279ed36b33987da3430bcb5911.pdf">Claude's Constitution</a> and the <a href="https://model-spec.openai.com/2026-10-29.html">OpenAI Model Spec</a>. Google publishes <a href="https://gemini.google/policy-guidelines/?hl=en">short guidelines</a> for the Gemini app. No document of this kind was found for Amazon, Meta, Mistral or xAI. Microsoft has <a href="https://microsoft.ai/pdf/MAI_CodeOfConduct.pdf">a draft</a>, which is not counted. Researchers have <a href="https://www.lesswrong.com/posts/TJGPL5FAk9sCioPbE/leaking-muse-s-charter-meta-s-model-spec">rebuilt parts</a> of Meta's internal charter from the outputs of its models. Meta has not published it, so it is not counted either.</p>
+      <div class="scorecard-scroll" id="behaviour_rules"></div>
+
+      <div id="uncounted"></div>
+    </div>
+    <div id="details" class="details" role="region" aria-label="Quotes and details" hidden></div>
+    <p class="small">CBRN means chemical, biological, radiological and nuclear. The animals named and the line on sentience or suffering do not change the level.</p>
+  </section>
+
   <section aria-labelledby="method-title">
     <h2 id="method-title">How it works</h2>
-    <p>These public documents were read for each lab, where they exist: the safety framework and its public summary, the SB 53 frontier AI framework, model report summaries, the system or model card of the latest frontier model, the model spec or constitution, the usage policy, and the EU Training Data Summary and Model Documentation Form.</p>
-    <p>The documents fall into two groups, shown apart. Risk documents (frameworks, framework summaries, model reports, and system or model cards) show whether a lab treats something as a risk of its model, which is what the Code is about. Behaviour rules (usage policies, model specs and constitutions) tell users or the model how to behave. With one level for both, a rule in a usage policy could hide that a lab's risk documents never mention the risk. The two EU documents are read but count in neither group, because they describe data and technical details, not risks.</p>
+    <p>These public documents were searched for each lab, where they exist: the safety framework and its public summary, the SB 53 frontier AI framework, model report summaries, the system or model card of the latest frontier model, the model spec or constitution, the usage policy, and the EU Training Data Summary and Model Documentation Form.</p>
+    <p>The documents are in two groups. Risk documents are frameworks, framework summaries, model reports, and system or model cards. They show whether a lab sees something as a risk of its model, which is what the Code is about. Behaviour rules are usage policies, model specs and constitutions. They tell users or the model how to behave. Each group has its own level, because a lab can ban animal cruelty in its usage policy and say nothing about animals in its risk documents. The two EU documents are searched but do not count, because they describe data and technical details.</p>
     <p>Each document gets a level from 0 to 4 for four risks:</p>
-    <ul>
-      <li><strong>Non-human welfare:</strong> the main question.</li>
-      <li><strong>Model welfare:</strong> shown on its own, never mixed with non-human welfare. It is not in the Code and was added here.</li>
-      <li><strong>Environment:</strong> for comparison. Harm that a model could cause, not the company's own footprint, such as the energy its data centres use.</li>
-      <li><strong>Democratic processes:</strong> for comparison.</li>
-    </ul>
+    <div class="table-scroll">
+      <table class="text-table">
+        <thead>
+          <tr><th scope="col">Risk</th><th scope="col">What it covers</th><th scope="col">Why it is here</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Non-human welfare</th><td>The welfare of animals</td><td>The main question</td></tr>
+          <tr><th scope="row">Model welfare</th><td>The welfare of AI models, if they can have it</td><td>Added by the author. The Code does not name it</td></tr>
+          <tr><th scope="row">Environment</th><td>Harm that a model could cause. The energy and water that a company uses itself is left out</td><td>To compare</td></tr>
+          <tr><th scope="row">Democratic processes</th><td>Elections, voting and politics</td><td>To compare</td></tr>
+        </tbody>
+      </table>
+    </div>
     <p>The steps:</p>
     <ol>
       <li>Every document is downloaded and saved, with its SHA-256 hash, the date and a Wayback Machine link.</li>
       <li>A keyword search finds the passages that could matter. See the <a href="https://github.com/nicolas-cozzarin/aixaaudit/blob/main/docs/keywords.txt">keyword list</a>.</li>
-      <li>A local open-weight model reads each passage, with company and model names hidden, and suggests a level and a quote. It only suggests.</li>
-      <li>The author reads the suggestions and gives every final level by hand, with an exact quote and its page, checked word for word against the saved file. Every 0 has a note.</li>
+      <li>A local open-weight model reads each passage, with company and model names hidden, and suggests a level and a quote. It was often wrong: in 23 of the 48 cases where it suggested a level above 0, the author gave a 0.</li>
+      <li>The author reads the passages and gives every level by hand. Each quote is checked word for word against the saved file. Every 0 has a note.</li>
     </ol>
     <p>The <a href="rubric.html">rubric</a> explains how the levels are given. Each choice about scope or levels is recorded in the <a href="https://github.com/nicolas-cozzarin/aixaaudit/blob/main/docs/decisions.md">decisions</a> file.</p>
   </section>
@@ -82,21 +109,22 @@
   <section aria-labelledby="limits-title">
     <h2 id="limits-title">Limits</h2>
     <ul>
-      <li>Public documents only. Full frameworks and model reports go only to the EU AI Office.</li>
-      <li>The Code gives non-human welfare as an example, not an obligation. A 0 is not a breach of the Code.</li>
-      <li>A missing mention does not prove that a lab did nothing.</li>
-      <li>The page shows what labs write in public, not how their models behave.</li>
+      <li>The page covers public documents only. Full frameworks and model reports go only to the EU AI Office.</li>
+      <li>Non-human welfare is one of the Code's examples, so a lab with a 0 has not broken the Code.</li>
+      <li>A lab may have worked on a risk without publishing it.</li>
+      <li>The page covers what labs write. It does not test how their models behave.</li>
       <li>Labs that publish more documents have more chances to reach a higher level.</li>
     </ul>
   </section>
 
   <section aria-labelledby="data-title">
     <h2 id="data-title">Data</h2>
-    <p>This page reads three CSV files:</p>
+    <p>This page reads four CSV files:</p>
     <ul>
       <li><a href="data/labs.csv">labs.csv</a>: the labs and their order in the table.</li>
       <li><a href="data/documents.csv">documents.csv</a>: every document searched for, including the ones not found.</li>
       <li><a href="data/scores.csv">scores.csv</a>: one row per document and risk, with the quote, page and note.</li>
+      <li><a href="data/extra_quotes.csv">extra_quotes.csv</a>: more quotes from the same documents, with the page and a note.</li>
     </ul>
     <p>The method, rubric, keywords, decisions, code and data are in the <a href="https://github.com/nicolas-cozzarin/aixaaudit">source repository</a>.</p>
   </section>
@@ -104,6 +132,7 @@
 
 <footer>
   <p>By <a href="https://github.com/nicolas-cozzarin">Nicolas Cozzarin</a></p>
+  <p>If you see a mistake or a missing document, please <a href="https://github.com/nicolas-cozzarin/aixaaudit/issues">open an issue on GitHub</a>.</p>
 </footer>
 
 </body>
