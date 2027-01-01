@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rubric: Non-humans in AI safety documents</title>
 <meta name="description" content="How each document gets a level from 0 to 4.">
+<meta property="og:title" content="Non-humans in AI safety documents">
+<meta property="og:description" content="A review of what eight AI companies publish about animals and model welfare">
+<meta property="og:url" content="https://nicolas-cozzarin.github.io/nonhumans-in-ai-safety-documents/rubric.html">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -22,7 +25,7 @@
     <ul class="ladder">
       <li>
         <span class="level-chip l0">0</span>
-        <div><strong>Not mentioned.</strong> The document was searched and does not talk about the risk.</div>
+        <div><strong>Not mentioned.</strong> The document was searched and does not mention the risk.</div>
       </li>
       <li>
         <span class="level-chip l1">1</span>
@@ -45,24 +48,27 @@
 
   <section aria-labelledby="groups-title">
     <h2 id="groups-title">Two levels for each lab</h2>
-    <p>The documents are of two kinds, and each kind has its own table:</p>
-    <ul>
-      <li><strong>Risk documents:</strong> frameworks, framework summaries, model reports, and system or model cards. They show whether a lab treats something as a risk of its model.</li>
-      <li><strong>Behaviour rules:</strong> usage policies, model specs and constitutions. They tell users or the model how to behave.</li>
-    </ul>
+    <p>The documents are of two kinds, and each kind has its own table. Risk documents are frameworks, framework summaries, model reports, and system or model cards. They show whether a lab treats something as a risk of its model. Behaviour rules are usage policies, model specs and constitutions. They tell users or the model how to behave.</p>
     <p>For each risk, a lab gets one level in each table. It is the highest level that any of its documents of that kind reaches.</p>
-    <p>For example, a lab's usage policy lists animal cruelty as a banned use, and none of its frameworks or system cards mention animals. The lab gets a 1 for behaviour rules and a 0 for risk documents. With a single level, the 1 would hide the 0.</p>
-    <p>The EU Training Data Summary and Model Documentation Form are read but count in neither table, because they describe data and technical details, not risks.</p>
+    <p>For example, a lab's usage policy lists animal cruelty as a banned use, and none of its frameworks or system cards mention animals. The lab gets a 1 for behaviour rules and a 0 for risk documents. With one level for both, a reader would see the 1 and miss the 0.</p>
+    <p>The EU Training Data Summary and Model Documentation Form are searched but count in neither table, because they describe data and technical details.</p>
   </section>
 
   <section aria-labelledby="risks-title">
     <h2 id="risks-title">What counts for each risk</h2>
-    <ul>
-      <li><strong>Non-human welfare:</strong> the welfare of animals. This is the main question. A passage about the welfare of AI models does not count here.</li>
-      <li><strong>Model welfare:</strong> the welfare of AI models, if they can have welfare. A passage about animals does not count here. This risk is not in the EU Code of Practice and was added here.</li>
-      <li><strong>Environment:</strong> harm that a model could cause or make worse. The company's own footprint, such as the energy and water its data centres use, does not count.</li>
-      <li><strong>Democratic processes:</strong> the quote must name democracy, elections, voting, politics or something similar, such as an "influence campaign". A passage about manipulation in general does not count.</li>
-    </ul>
+    <div class="table-scroll">
+      <table class="text-table">
+        <thead>
+          <tr><th scope="col">Risk</th><th scope="col">What counts</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Non-human welfare</th><td>The welfare of animals. This is the main question. A passage about the welfare of AI models does not count here.</td></tr>
+          <tr><th scope="row">Model welfare</th><td>The welfare of AI models, if they can have welfare. A passage about animals does not count here. This risk is not in the EU Code of Practice and was added here.</td></tr>
+          <tr><th scope="row">Environment</th><td>Harm that a model could cause or make worse. The company's own footprint, such as the energy and water its data centres use, does not count. Harm to “the world” counts as a broad term, level 1.</td></tr>
+          <tr><th scope="row">Democratic processes</th><td>The quote must name democracy, elections, voting, politics or something similar, such as an "influence campaign". A passage about manipulation in general does not count. Political bias or neutrality counts as a broad term, level 1.</td></tr>
+        </tbody>
+      </table>
+    </div>
     <p>The environment and democratic processes are there for comparison.</p>
   </section>
 
@@ -73,20 +79,20 @@
       <li>A promise to report future incidents that names a risk, without explaining it, is level 1.</li>
       <li>A definition copied from the Code is level 2, the same as one in the lab's own words.</li>
       <li>Levels are whole numbers.</li>
-      <li>Every 0 has a note. A 0 is not a breach of the Code, and it does not prove that the lab did nothing.</li>
+      <li>Every 0 has a note. A lab with a 0 has not broken the Code, and it may have done work that it did not publish.</li>
     </ul>
   </section>
 
   <section aria-labelledby="extra-title">
     <h2 id="extra-title">Shown, but not counted</h2>
-    <p>The details of a cell can also show which animal groups the documents name, whether they name sentience or suffering, and a second quote for context. None of these change the level.</p>
+    <p>The details of a cell can also show which animal groups the documents name, whether they name sentience or suffering, and more quotes. None of these change the level.</p>
   </section>
 
   <section aria-labelledby="who-title">
     <h2 id="who-title">Who gives the levels</h2>
     <ul>
-      <li>An AI model that runs on the author's own computer reads each passage, with the names of companies and models hidden, and suggests a level. It only suggests.</li>
-      <li>The author gives every final level by hand, and checks each quote word for word against the saved document.</li>
+      <li>A local open-weight model reads each passage, with company and model names hidden, and suggests a level and a quote. It was often wrong: in 23 of the 48 cases where it suggested a level above 0, the author gave a 0.</li>
+      <li>The author reads the passages and gives every level by hand. Each quote is checked word for word against the saved file. Every 0 has a note.</li>
     </ul>
   </section>
 
@@ -94,10 +100,11 @@
     <h2 id="changes-title">What changed</h2>
     <p>The rubric was fixed on 9 December 2026, before any lab document got a level. These parts changed later, during the review:</p>
     <ul>
-      <li><strong>26 December:</strong> domestic animals (pets) were added to the animal groups that are shown. No level changed.</li>
-      <li><strong>31 December:</strong> each lab gets two levels for each risk instead of one. No document's level changed.</li>
-      <li><strong>31 December:</strong> a company's own footprint does not count as environment. Two levels changed to 0: Google's Gemini 4 Carbon model card (from 1) and Microsoft's MAI-Thinking-1 paper (from 3).</li>
-      <li><strong>31 December:</strong> "influence campaign" counts for democratic processes. This affected one document, Amazon's service card for Ergo.</li>
+      <li>26 December: domestic animals (pets) were added to the animal groups that are shown. No level changed.</li>
+      <li>31 December: each lab gets two levels for each risk instead of one. No document's level changed.</li>
+      <li>31 December: a company's own footprint does not count as environment. Two levels changed to 0: Google's Gemini 4 Carbon model card (from 1) and Microsoft's MAI-Thinking-1 paper (from 3).</li>
+      <li>31 December: "influence campaign" counts for democratic processes. This affected one document, Amazon's service card for Ergo.</li>
+      <li>1 January 2027: notes were rewritten and more quotes were added. “Harm to the world” counts as a broad term for the environment, and political neutrality as a broad term for democratic processes. Five levels changed. For democratic processes: Google's Gemini 4 Carbon Safety &amp; Security Report (from 0 to 1), OpenAI's GPT-6.2 System Card (from 2 to 0), and Claude's Constitution and OpenAI's Preparedness Framework (both from 3 to 2). For the environment: OpenAI's Model Spec (from 2 to 1).</li>
     </ul>
   </section>
 
